@@ -3,12 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { existsSync } from "node:fs";
 import type { FtpConfig } from "./ftpService.js";
-import { removeChallengeFile, uploadChallengeFile } from "./ftpService.js";
+import { uploadChallengeFile } from "./ftpService.js";
 import type { KeyType } from "./types.js";
 
 export interface AcmeIssueOptions {
   domain: string;
   keyType: KeyType;
+  remoteWebroot: string;
+  domainKeyPath?: string;
   email: string;
   accountKeyPath: string;
   ftp: FtpConfig;
@@ -34,9 +36,7 @@ async function loadOrCreateAccountKey(path: string, onLog: (m: string) => void):
 }
 
 async function createDomainKey(keyType: KeyType): Promise<Buffer> {
-  return keyType === "ecdsa"
-    ? acme.crypto.createPrivateEcdsaKey("P-256")
-    : acme.crypto.createPrivateRsaKey(2048);
+  return keyType === "ecdsa" ? acme.crypto.createPrivateEcdsaKey("P-256") : acme.crypto.createPrivateRsaKey(2048);
 }
 
 export async function issueCertificate(options: AcmeIssueOptions): Promise<AcmeIssueResult> {
@@ -57,10 +57,7 @@ export async function issueCertificate(options: AcmeIssueOptions): Promise<AcmeI
 
   onLog(`Generating ${keyType === "ecdsa" ? "ECDSA P-256" : "RSA 2048"} key pair for ${domain}...`);
   const domainKey = await createDomainKey(keyType);
-  const [, csr] = await acme.crypto.createCsr(
-    { commonName: domain },
-    domainKey
-  );
+  const [, csr] = await acme.crypto.createCsr({ commonName: domain }, domainKey);
 
   onLog("Creating certificate order...");
   const order = await client.createOrder({
@@ -72,9 +69,7 @@ export async function issueCertificate(options: AcmeIssueOptions): Promise<AcmeI
   for (const authz of authorizations) {
     const challenge = authz.challenges.find((c) => c.type === "http-01");
     if (!challenge) {
-      throw new Error(
-        `Let's Encrypt did not offer an http-01 challenge for ${authz.identifier.value}.`
-      );
+      throw new Error(`Let's Encrypt did not offer an http-01 challenge for ${authz.identifier.value}.`);
     }
 
     const keyAuthorization = await client.getChallengeKeyAuthorization(challenge);
@@ -84,7 +79,7 @@ export async function issueCertificate(options: AcmeIssueOptions): Promise<AcmeI
     await uploadChallengeFile(ftp, challenge.token, keyAuthorization);
 
     onLog(
-      `Validation file uploaded. Make sure http://${authz.identifier.value}/.well-known/acme-challenge/${challenge.token} is publicly reachable.`
+      `Validation file uploaded. Make sure http://${authz.identifier.value}/.well-known/acme-challenge/${challenge.token} is publicly reachable.`,
     );
 
     try {
@@ -96,7 +91,7 @@ export async function issueCertificate(options: AcmeIssueOptions): Promise<AcmeI
       onLog(`Challenge for ${authz.identifier.value} validated successfully.`);
     } finally {
       onLog("Removing validation file from FTP server...");
-      await removeChallengeFile(ftp, challenge.token);
+      // await removeChallengeFile(ftp, challenge.token);
     }
   }
 

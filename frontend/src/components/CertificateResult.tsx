@@ -18,15 +18,7 @@ function download(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-function Block({
-  label,
-  content,
-  filename,
-}: {
-  label: string;
-  content: string;
-  filename: string;
-}) {
+function Block({ label, content, filename }: { label: string; content: string; filename: string }) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -69,8 +61,8 @@ export default function CertificateResult({ domain, result }: Props) {
       <Block label="CSR (for reference)" content={result.csr} filename={`${domain}.csr`} />
 
       <p className="cert-result-note">
-        Keep the private key secret. Install the certificate and key on your web server or load balancer
-        to enable HTTPS for {domain}.
+        Keep the private key secret. Install the certificate and key on your web server or load balancer to enable HTTPS
+        for {domain}.
       </p>
     </div>
   );

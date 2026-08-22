@@ -1,4 +1,4 @@
-# ACME SSL Issuer (React + Vite + Node/ACME/FTP)
+# Pursue Store Certificate Manager (React + Vite + Node/ACME/FTP)
 
 Issues Let's Encrypt certificates using the HTTP-01 challenge. The validation
 file ACME gives you is uploaded straight to your FTP-hosted webroot — no

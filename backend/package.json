@@ -1,5 +1,5 @@
 {
-  "name": "acme-ssl-backend",
+  "name": "pursue-store-backend",
   "version": "1.0.0",
   "description": "Backend that issues Let's Encrypt certificates via ACME (HTTP-01) and publishes the challenge file to a remote server over FTP.",
   "type": "module",
@@ -7,7 +7,10 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p .",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "format": "prettier --write src eslint.config.js package.json tsconfig.json",
+    "format:check": "prettier --check src eslint.config.js package.json tsconfig.json",
+    "lint": "eslint ."
   },
   "dependencies": {
     "acme-client": "^5.4.0",
@@ -17,10 +20,15 @@
     "express": "^4.19.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/node": "^20.14.9",
+    "eslint": "^10.9.0",
+    "globals": "^17.11.0",
+    "prettier": "^3.9.6",
     "tsx": "^4.16.2",
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.67.0"
   }
 }

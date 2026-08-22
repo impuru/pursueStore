@@ -3,11 +3,13 @@ import type { KeyType } from "../api";
 
 interface Props {
   disabled: boolean;
+  initialDomain?: string;
+  lockDomain?: boolean;
   onSubmit: (domain: string, keyType: KeyType) => void;
 }
 
-export default function CertificateForm({ disabled, onSubmit }: Props) {
-  const [domain, setDomain] = useState("");
+export default function CertificateForm({ disabled, initialDomain = "", lockDomain = false, onSubmit }: Props) {
+  const [domain, setDomain] = useState(initialDomain);
   const [keyType, setKeyType] = useState<KeyType>("rsa");
   const [touched, setTouched] = useState(false);
 
@@ -30,7 +32,7 @@ export default function CertificateForm({ disabled, onSubmit }: Props) {
           type="text"
           placeholder="example.com"
           value={domain}
-          disabled={disabled}
+          disabled={disabled || lockDomain}
           onChange={(e) => setDomain(e.target.value)}
           autoComplete="off"
           spellCheck={false}

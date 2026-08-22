@@ -11,10 +11,7 @@ export interface FtpConfig {
 }
 
 function joinRemotePath(...parts: string[]): string {
-  return parts
-    .join("/")
-    .replace(/\\/g, "/")
-    .replace(/\/+/g, "/");
+  return parts.join("/").replace(/\\/g, "/").replace(/\/+/g, "/");
 }
 
 /**
@@ -22,11 +19,7 @@ function joinRemotePath(...parts: string[]): string {
  * <remoteWebroot>/.well-known/acme-challenge/<token>
  * creating the directory structure on the FTP server if it doesn't exist yet.
  */
-export async function uploadChallengeFile(
-  config: FtpConfig,
-  token: string,
-  content: string
-): Promise<string> {
+export async function uploadChallengeFile(config: FtpConfig, token: string, content: string): Promise<string> {
   const client = new Client();
   client.ftp.verbose = false;
 

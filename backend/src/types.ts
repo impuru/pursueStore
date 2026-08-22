@@ -1,7 +1,7 @@
 export type KeyType = "rsa" | "ecdsa";
 
 export interface IssueRequest {
-  domain: string;
+  domainId: string;
   keyType: KeyType;
 }
 
